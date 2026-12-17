@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <title>Holiday House Manager</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Holiday House">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -155,23 +163,50 @@
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--teal-900);color:#fff;
     padding:14px 20px;border-radius:14px;font-weight:700;box-shadow:var(--shadow-lg);transition:transform .25s ease;z-index:200;max-width:calc(100% - 32px);text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
+  .logo img{width:100%;height:100%;border-radius:14px;display:block}
+  .logo{overflow:hidden;background:transparent}
+  @media (max-width:520px){.hwrap{flex-wrap:wrap;gap:14px}.hactions{width:100%;flex-wrap:nowrap;gap:6px}
+    .hbtn{flex:1;min-height:42px;padding:8px 4px;font-size:13px;border-radius:11px;white-space:nowrap}h1{white-space:nowrap}}
+  footer a{color:var(--teal-700);font-weight:700;cursor:pointer;text-decoration:underline}
+  /* Lock screen */
+  #lock{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,var(--teal-700),var(--teal-500) 60%,var(--sand-200));
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));color:#fff;text-align:center;overflow-y:auto}
+  body:not(.locked) #lock{display:none}
+  body.locked{overflow:hidden}
+  #lock .licon{width:96px;height:96px;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.2);margin-bottom:14px}
+  #lock h2{font-family:'Playfair Display',Georgia,serif;font-size:28px;margin:0 0 4px}
+  #lock .lmsg{opacity:.9;min-height:24px;margin-bottom:18px;font-weight:600}
+  #lock .lmsg.err{color:#ffe3da;animation:shake .35s}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .dots{display:flex;gap:16px;margin-bottom:26px}
+  .dots i{width:18px;height:18px;border-radius:50%;border:2px solid #fff;transition:background .1s}
+  .dots i.on{background:#fff}
+  .pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+  .pad button{width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:28px;font-weight:700;cursor:pointer;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);transition:background .1s}
+  .pad button:active{background:rgba(255,255,255,.4)}
+  .pad button.txt{font-size:14px;background:transparent;box-shadow:none}
+  .pad button:disabled{visibility:hidden}
+  .lnote{font-size:12px;opacity:.75;margin-top:22px;max-width:300px}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 0 30px}
 </style>
 </head>
-<body>
+<body class="locked">
 
 <header>
   <div class="hwrap">
     <div class="brand">
-      <div class="logo">🏖️</div>
+      <div class="logo"><img src="icon.svg" alt=""></div>
       <div>
         <h1>Holiday House</h1>
         <div class="sub" id="headerSub">Plan, shop &amp; split, the easy way</div>
       </div>
     </div>
     <div class="hactions">
-      <button class="hbtn" id="demoBtn">✨ Demo data</button>
-      <button class="hbtn danger" id="clearBtn">🗑️ Clear all</button>
+      <button class="hbtn" id="installBtn" hidden title="Install app">📲<span class="lbl"> Install</span></button>
+      <button class="hbtn" id="demoBtn" title="Load demo data">✨<span class="lbl"> Demo</span></button>
+      <button class="hbtn" id="lockBtn" title="Lock">🔒<span class="lbl"> Lock</span></button>
+      <button class="hbtn danger" id="clearBtn" title="Clear all data">🗑️<span class="lbl"> Clear all</span></button>
     </div>
   </div>
 </header>
@@ -314,15 +349,29 @@
     </div>
   </section>
 
-  <footer>Data is saved on this device only.</footer>
+  <footer>Data is saved on this device only · <a id="changePin">Change PIN</a></footer>
 </main>
+
+<div id="lock">
+  <img class="licon" src="icon.svg" alt="">
+  <h2>Holiday House</h2>
+  <div class="lmsg" id="lockMsg">Enter your PIN</div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button class="txt" data-k="forgot" id="forgotBtn">Forgot?</button><button data-k="0">0</button><button class="txt" data-k="del" aria-label="Delete">⌫</button>
+  </div>
+  <div class="lnote" id="lockNote">The PIN keeps casual snoopers out on a shared phone or tablet. It is stored on this device only.</div>
+</div>
 
 <div class="overlay" id="overlay">
   <div class="modal">
     <div class="mi" id="mIcon">⚠️</div>
     <h3 id="mTitle">Are you sure?</h3>
     <p id="mText"></p>
-    <div class="actions">
+    <div class="actions" id="modalActions">
       <button class="btn btn-sand" id="mCancel">Cancel</button>
       <button class="btn btn-coral" id="mOk">Yes</button>
     </div>
@@ -400,7 +449,9 @@
   }
 
   var modalResolve = null;
-  function confirmBox(title, text, okLabel, icon){
+  function confirmBox(title, text, okLabel, icon, infoOnly){
+    $('mCancel').hidden = !!infoOnly;
+    $('modalActions').style.gridTemplateColumns = infoOnly ? '1fr' : '';
     $('mTitle').textContent = title; $('mText').textContent = text;
     $('mOk').textContent = okLabel || 'Yes'; $('mIcon').textContent = icon || '⚠️';
     $('overlay').classList.add('show');
@@ -755,6 +806,100 @@
   // defaults for date pickers
   (function(){ var t = new Date(); $('pArrive').value = iso(t); $('pDepart').value = iso(addDays(t, 3)); })();
   $('pArrive').addEventListener('change', function(){ if ($('pDepart').value < this.value) $('pDepart').value = this.value; $('pDepart').min = this.value; });
+
+  // ---------- PIN lock ----------
+  var PIN_KEY = KEY + '.pin', UNLOCK_KEY = KEY + '.unlocked';
+  var lockMode = 'unlock', entry = '', firstPin = '';
+  function hashPin(pin){
+    var salted = 'hhm:' + pin;
+    if (window.crypto && crypto.subtle && window.isSecureContext) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted)).then(function(buf){
+        return 's:' + Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+      });
+    }
+    var h = 5381; for (var i = 0; i < salted.length; i++) h = ((h << 5) + h + salted.charCodeAt(i)) >>> 0;
+    return Promise.resolve('d:' + h.toString(16));
+  }
+  function storedPin(){ try { return localStorage.getItem(PIN_KEY); } catch (e) { return null; } }
+  function setLockMsg(t, err){ var m = $('lockMsg'); m.textContent = t; m.classList.remove('err'); if (err) { void m.offsetWidth; m.classList.add('err'); } }
+  function drawDots(){ $('dots').querySelectorAll('i').forEach(function(d, i){ d.classList.toggle('on', i < entry.length); }); }
+  function lock(mode){
+    lockMode = mode || (storedPin() ? 'unlock' : 'setup'); entry = ''; firstPin = '';
+    setLockMsg(lockMode === 'unlock' ? 'Enter your PIN' : lockMode === 'change' ? 'Enter your current PIN' : 'Create a 4-digit PIN');
+    $('forgotBtn').disabled = lockMode === 'setup';
+    $('forgotBtn').textContent = lockMode === 'change' ? 'Cancel' : 'Forgot?';
+    drawDots(); document.body.classList.add('locked');
+  }
+  function unlock(){
+    try { sessionStorage.setItem(UNLOCK_KEY, '1'); } catch (e) {}
+    document.body.classList.remove('locked'); entry = ''; drawDots();
+  }
+  function onPinComplete(){
+    var pin = entry; entry = '';
+    if (lockMode === 'setup') {
+      if (!firstPin) { firstPin = pin; setLockMsg('Type it again to confirm'); drawDots(); return; }
+      if (pin !== firstPin) { firstPin = ''; setLockMsg("PINs didn't match. Try again", true); drawDots(); return; }
+      hashPin(pin).then(function(h){ try { localStorage.setItem(PIN_KEY, h); } catch (e) {} unlock(); toast('🔒 PIN saved'); });
+      return;
+    }
+    hashPin(pin).then(function(h){
+      var ok = h === storedPin();
+      if (!ok) { setLockMsg('Wrong PIN, try again', true); drawDots(); return; }
+      if (lockMode === 'change') { lockMode = 'setup'; firstPin = ''; setLockMsg('Now choose a new 4-digit PIN'); $('forgotBtn').disabled = true; drawDots(); return; }
+      unlock();
+    });
+  }
+  $('pad').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var k = b.dataset.k;
+    if (k === 'del') { entry = entry.slice(0, -1); drawDots(); return; }
+    if (k === 'forgot') {
+      if (lockMode === 'change') { unlock(); return; }
+      document.body.classList.remove('locked');
+      confirmBox('Forgot your PIN?', 'The only way back in is to reset the app. This deletes the PIN AND all people, shopping and expenses on this device.', 'Reset app', '🔑').then(function(ok){
+        if (ok) {
+          try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+          state = freshState(); save(); render(); lock('setup'); toast('App reset. Create a new PIN');
+        } else lock();
+      });
+      return;
+    }
+    if (entry.length >= 4) return;
+    entry += k; drawDots();
+    if (entry.length === 4) setTimeout(onPinComplete, 120);
+  });
+  document.addEventListener('keydown', function(e){
+    if (!document.body.classList.contains('locked') || modalResolve) return;
+    if (/^[0-9]$/.test(e.key)) { var b = $('pad').querySelector('[data-k="' + e.key + '"]'); if (b) b.click(); }
+    else if (e.key === 'Backspace') { entry = entry.slice(0, -1); drawDots(); }
+  });
+  $('lockBtn').addEventListener('click', function(){ try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) {} lock(); });
+  $('changePin').addEventListener('click', function(){ lock(storedPin() ? 'change' : 'setup'); });
+  (function(){
+    var unlocked = false; try { unlocked = sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) {}
+    if (storedPin() && unlocked) document.body.classList.remove('locked'); else lock();
+  })();
+
+  // ---------- Install as an app ----------
+  var deferredPrompt = null;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!standalone && isIOS) $('installBtn').hidden = false;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt = e; if (!standalone) $('installBtn').hidden = false; });
+  window.addEventListener('appinstalled', function(){ $('installBtn').hidden = true; deferredPrompt = null; toast('📲 Installed! Find it on your home screen'); });
+  $('installBtn').addEventListener('click', function(){
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; $('installBtn').hidden = true; });
+    } else {
+      confirmBox('Add to Home Screen', isIOS
+        ? 'In Safari, tap the Share button (square with an arrow), then choose "Add to Home Screen".'
+        : 'Open your browser menu (⋮) and choose "Install app" or "Add to Home screen".', 'Got it', '📲', true);
+    }
+  });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
 
   render();
   try { var lastTab = sessionStorage.getItem(KEY + '.tab'); if (lastTab && document.getElementById('panel-' + lastTab)) showTab(lastTab); } catch (e) {}
