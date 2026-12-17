@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Holiday House Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal-900:#134e4a; --teal-700:#0f766e; --teal-600:#0d9488; --teal-500:#14b8a6; --teal-100:#ccfbf1; --teal-50:#f0fdfa;
+    --sand-50:#fdfaf3; --sand-100:#f8f1e1; --sand-200:#efe3c6; --sand-400:#d9c08c; --sand-700:#8a6d3b;
+    --coral:#e76f51; --coral-50:#fdeee9; --green:#2a9d6f; --green-50:#e6f6ef;
+    --ink:#1f2d2b; --muted:#6b7c79; --line:#e8e1cf; --card:#ffffff;
+    --radius:18px; --shadow:0 1px 2px rgba(19,78,74,.06),0 6px 20px rgba(19,78,74,.08);
+    --shadow-lg:0 10px 40px rgba(19,78,74,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:'Nunito',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,var(--sand-100) 0%,var(--sand-50) 320px);min-height:100vh;font-size:16px;line-height:1.45}
+  button,input,select{font:inherit;color:inherit}
+  /* Header */
+  header{background:linear-gradient(135deg,var(--teal-700),var(--teal-600) 55%,var(--teal-500));color:#fff;
+    padding:calc(18px + env(safe-area-inset-top)) 18px 64px;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-1px;height:46px;background:var(--sand-100);
+    border-radius:50% 50% 0 0/100% 100% 0 0}
+  .hwrap{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:26px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(22px,5vw,30px);margin:0;letter-spacing:.2px}
+  .sub{opacity:.85;font-size:14px;margin-top:2px}
+  .hactions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .hbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:12px;padding:10px 14px;
+    min-height:44px;font-weight:700;font-size:14px;cursor:pointer;transition:background .15s}
+  .hbtn:hover{background:rgba(255,255,255,.26)}
+  .hbtn.danger{background:rgba(231,111,81,.25);border-color:rgba(255,200,185,.5)}
+  /* Tabs */
+  nav.tabs{max-width:900px;margin:-40px auto 0;padding:0 14px;position:sticky;top:0;z-index:20}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);padding:6px;border-radius:20px;box-shadow:var(--shadow-lg)}
+  .tab{border:0;background:transparent;border-radius:14px;padding:10px 4px;min-height:58px;cursor:pointer;font-weight:700;font-size:14px;
+    color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all .15s;position:relative}
+  .tab .ic{font-size:20px;line-height:1}
+  .tab.active{background:var(--teal-700);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.35)}
+  .tab:not(.active):hover{background:var(--teal-50);color:var(--teal-700)}
+  .badge{position:absolute;top:6px;right:calc(50% - 24px);background:var(--coral);color:#fff;font-size:11px;border-radius:999px;
+    min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center}
+  main{max-width:900px;margin:0 auto;padding:18px 14px calc(40px + env(safe-area-inset-bottom))}
+  section.panel{display:none;animation:fade .2s ease}
+  section.panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  /* Cards */
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px;border:1px solid rgba(232,225,207,.7)}
+  .card h2{font-size:18px;margin:0 0 14px;display:flex;align-items:center;gap:8px;color:var(--teal-900)}
+  .card h2 .count{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);background:var(--sand-100);padding:4px 10px;border-radius:999px}
+  /* Forms */
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:2fr 1fr 1.4fr}
+  @media (max-width:620px){.g2,.g3{grid-template-columns:1fr}}
+  label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  input[type=text],input[type=number],input[type=date],select{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--line);
+    border-radius:14px;background:var(--sand-50);font-size:16px;font-weight:600;text-transform:none;letter-spacing:0;transition:border .15s,box-shadow .15s;appearance:none;-webkit-appearance:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+  input:focus,select:focus{outline:none;border-color:var(--teal-500);box-shadow:0 0 0 4px rgba(20,184,166,.18);background:#fff}
+  .money{position:relative}
+  .money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--teal-700)}
+  .money input{padding-left:32px}
+  .btn{border:0;border-radius:14px;min-height:50px;padding:12px 20px;font-weight:800;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;
+    justify-content:center;gap:8px;transition:transform .08s,box-shadow .15s,background .15s}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--teal-700);color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.3)}
+  .btn-primary:hover{background:var(--teal-900)}
+  .btn-sand{background:var(--sand-200);color:var(--teal-900)}
+  .btn-sand:hover{background:var(--sand-400)}
+  .btn-coral{background:var(--coral);color:#fff}
+  .btn-block{width:100%}
+  .icon-btn{width:46px;height:46px;min-width:46px;border-radius:12px;border:0;background:var(--coral-50);color:var(--coral);font-size:18px;cursor:pointer;
+    display:grid;place-items:center;transition:background .15s}
+  .icon-btn:hover{background:#fbd9cf}
+  /* Chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--sand-50);
+    cursor:pointer;font-weight:700;user-select:none;transition:all .15s}
+  .chip input{display:none}
+  .chip .tick{width:20px;height:20px;border-radius:6px;border:2px solid var(--sand-400);display:grid;place-items:center;font-size:12px;color:transparent;transition:all .15s}
+  .chip.on{border-color:var(--teal-600);background:var(--teal-50);color:var(--teal-900)}
+  .chip.on .tick{background:var(--teal-600);border-color:var(--teal-600);color:#fff}
+  .seg{display:flex;background:var(--sand-100);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
+  .seg button{flex:1;border:0;background:transparent;min-height:44px;border-radius:10px;font-weight:700;color:var(--muted);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--teal-700);box-shadow:var(--shadow)}
+  /* Lists */
+  .list{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--sand-50);border:1px solid var(--line)}
+  .row .main{flex:1;min-width:0}
+  .row .title{font-weight:800;font-size:16px;overflow-wrap:anywhere}
+  .row .meta{font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  .avatar{width:44px;height:44px;min-width:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px}
+  .amt{font-weight:800;font-size:17px;color:var(--teal-900);white-space:nowrap}
+  .pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--teal-100);color:var(--teal-900)}
+  .pill.sand{background:var(--sand-200);color:var(--sand-700)}
+  .pill.coral{background:var(--coral-50);color:var(--coral)}
+  .empty{text-align:center;color:var(--muted);padding:26px 10px}
+  .empty .e{font-size:40px;margin-bottom:6px}
+  /* Shopping */
+  .check{width:46px;height:46px;min-width:46px;border-radius:14px;border:2px solid var(--sand-400);background:#fff;display:grid;place-items:center;cursor:pointer;
+    font-size:22px;color:transparent;transition:all .15s}
+  .row.bought{background:var(--green-50);border-color:#c5ebd9}
+  .row.bought .check{background:var(--green);border-color:var(--green);color:#fff}
+  .row.bought .title{text-decoration:line-through;color:var(--muted)}
+  .bought-by{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--green);font-weight:700}
+  .bought-by select{min-height:38px;padding:6px 30px 6px 10px;font-size:14px;width:auto;max-width:180px;background-position:calc(100% - 16px) 16px,calc(100% - 11px) 16px;border-radius:10px;background-color:#fff}
+  .qty{min-width:42px;text-align:center;font-weight:800;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 8px;font-size:14px}
+  /* Calendar */
+  .cal{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .day{min-width:112px;max-width:140px;flex:0 0 auto;border-radius:14px;background:var(--sand-50);border:1px solid var(--line);padding:10px;scroll-snap-align:start}
+  .day.today{border-color:var(--teal-500);box-shadow:0 0 0 3px rgba(20,184,166,.18);background:#fff}
+  .day .dn{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase}
+  .day .dd{font-size:20px;font-weight:800;color:var(--teal-900);line-height:1.1}
+  .day .dm{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .day .who{display:flex;flex-direction:column;gap:4px}
+  .day .who span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .day .cnt{font-size:12px;font-weight:800;color:var(--teal-700);margin-top:6px}
+  /* Summary */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  @media (max-width:620px){.stats{grid-template-columns:1fr 1fr}.stats .stat:first-child{grid-column:1/-1}}
+  .stat{border-radius:var(--radius);padding:16px;background:var(--card);box-shadow:var(--shadow);border:1px solid rgba(232,225,207,.7)}
+  .stat.hero{background:linear-gradient(135deg,var(--teal-700),var(--teal-500));color:#fff;border:0}
+  .stat .l{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;opacity:.75}
+  .stat .v{font-size:clamp(20px,5vw,28px);font-weight:800;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:8px 6px;border-bottom:2px solid var(--line)}
+  td{padding:12px 6px;border-bottom:1px solid var(--line);font-weight:600}
+  td.r,th.r{text-align:right;white-space:nowrap}
+  .pos{color:var(--green)} .neg{color:var(--coral)}
+  .settle{display:flex;align-items:center;gap:10px;padding:14px;border-radius:14px;background:var(--sand-50);border:1px solid var(--line);font-weight:700}
+  .settle .arrow{color:var(--sand-700);font-size:20px}
+  .settle .amt{margin-left:auto;color:var(--coral)}
+  .allgood{background:var(--green-50);color:var(--green);border-radius:14px;padding:18px;text-align:center;font-weight:800}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:420px){.actions{grid-template-columns:1fr}}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  /* Modal & toast */
+  .overlay{position:fixed;inset:0;background:rgba(19,78,74,.45);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+  .overlay.show{display:flex;animation:fade .15s}
+  .modal{background:#fff;border-radius:22px;padding:24px;max-width:400px;width:100%;box-shadow:var(--shadow-lg);text-align:center}
+  .modal .mi{font-size:44px}
+  .modal h3{margin:8px 0 6px;font-size:20px;color:var(--teal-900)}
+  .modal p{color:var(--muted);margin:0 0 20px}
+  .modal .actions{grid-template-columns:1fr 1fr}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--teal-900);color:#fff;
+    padding:14px 20px;border-radius:14px;font-weight:700;box-shadow:var(--shadow-lg);transition:transform .25s ease;z-index:200;max-width:calc(100% - 32px);text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 0 30px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="logo">🏖️</div>
+      <div>
+        <h1>Holiday House</h1>
+        <div class="sub" id="headerSub">Plan, shop &amp; split, the easy way</div>
+      </div>
+    </div>
+    <div class="hactions">
+      <button class="hbtn" id="demoBtn">✨ Demo data</button>
+      <button class="hbtn danger" id="clearBtn">🗑️ Clear all</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabbar" role="tablist">
+    <button class="tab active" data-tab="people" role="tab"><span class="ic">👨‍👩‍👧</span>People</button>
+    <button class="tab" data-tab="shopping" role="tab"><span class="ic">🛒</span>Shopping<span class="badge" id="shopBadge" hidden></span></button>
+    <button class="tab" data-tab="expenses" role="tab"><span class="ic">💸</span>Expenses</button>
+    <button class="tab" data-tab="summary" role="tab"><span class="ic">📊</span>Summary</button>
+  </div>
+</nav>
+
+<main>
+  <!-- PEOPLE -->
+  <section class="panel active" id="panel-people">
+    <div class="card">
+      <h2>➕ Add a person or family</h2>
+      <form id="personForm" class="grid" autocomplete="off">
+        <label class="f">Name
+          <input type="text" id="pName" placeholder="e.g. The Naidoos or Sarah" required maxlength="40">
+        </label>
+        <div class="grid g2">
+          <label class="f">Arrival
+            <input type="date" id="pArrive" required>
+          </label>
+          <label class="f">Departure
+            <input type="date" id="pDepart" required>
+          </label>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Add to the house</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>🗓️ Who's here when</h2>
+      <div id="calendar"></div>
+    </div>
+
+    <div class="card">
+      <h2>🏡 Guests <span class="count" id="peopleCount">0</span></h2>
+      <div class="list" id="peopleList"></div>
+    </div>
+  </section>
+
+  <!-- SHOPPING -->
+  <section class="panel" id="panel-shopping">
+    <div class="card">
+      <h2>➕ Add to shopping list</h2>
+      <form id="shopForm" class="grid" autocomplete="off">
+        <div class="grid g3">
+          <label class="f">Item
+            <input type="text" id="sItem" placeholder="e.g. Boerewors" required maxlength="60">
+          </label>
+          <label class="f">Qty
+            <input type="text" id="sQty" placeholder="1" maxlength="20">
+          </label>
+          <label class="f">Requested by
+            <select id="sWho"></select>
+          </label>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Add item</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>🛒 Shopping list <span class="count" id="shopCount">0</span></h2>
+      <div class="seg" id="shopFilter">
+        <button data-f="all" class="on">All</button>
+        <button data-f="needed">Still needed</button>
+        <button data-f="bought">Bought</button>
+      </div>
+      <div class="list" id="shopList"></div>
+    </div>
+  </section>
+
+  <!-- EXPENSES -->
+  <section class="panel" id="panel-expenses">
+    <div class="card">
+      <h2>➕ Add an expense</h2>
+      <form id="expForm" class="grid" autocomplete="off">
+        <label class="f">Description
+          <input type="text" id="eDesc" placeholder="e.g. Spar groceries" required maxlength="60">
+        </label>
+        <div class="grid g2">
+          <label class="f">Amount
+            <div class="money"><span>R</span><input type="number" id="eAmt" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required></div>
+          </label>
+          <label class="f">Paid by
+            <select id="ePayer" required></select>
+          </label>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px">
+            <span class="f" style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">Split between</span>
+            <button type="button" class="btn btn-sand" id="toggleAll" style="min-height:40px;padding:6px 14px;font-size:14px">Select none</button>
+          </div>
+          <div class="chips" id="eSplit"></div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Add expense</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>🧾 Expenses <span class="count" id="expTotal">R0.00</span></h2>
+      <div class="list" id="expList"></div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section class="panel" id="panel-summary">
+    <div class="stats">
+      <div class="stat hero"><div class="l">Total spent</div><div class="v" id="stTotal">R0.00</div></div>
+      <div class="stat"><div class="l">Expenses</div><div class="v" id="stCount">0</div></div>
+      <div class="stat"><div class="l">People</div><div class="v" id="stPeople">0</div></div>
+    </div>
+
+    <div class="card">
+      <h2>🤝 Settle up</h2>
+      <div class="list" id="settleList"></div>
+    </div>
+
+    <div class="card">
+      <h2>⚖️ Balances</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Person</th><th class="r">Paid</th><th class="r">Share</th><th class="r">Balance</th></tr></thead>
+          <tbody id="balBody"></tbody>
+        </table>
+      </div>
+      <p class="note">Positive balance = gets money back. Negative = owes money.</p>
+    </div>
+
+    <div class="card">
+      <h2>📲 Share</h2>
+      <div class="actions">
+        <button class="btn btn-primary" id="copyBtn">📋 Copy summary</button>
+        <button class="btn btn-sand" id="waBtn">💬 Open WhatsApp</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>Data is saved on this device only.</footer>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="mi" id="mIcon">⚠️</div>
+    <h3 id="mTitle">Are you sure?</h3>
+    <p id="mText"></p>
+    <div class="actions">
+      <button class="btn btn-sand" id="mCancel">Cancel</button>
+      <button class="btn btn-coral" id="mOk">Yes</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'holidayHouseManager.v1';
+  var COLORS = ['#0f766e','#e76f51','#2a9d8f','#e9a23b','#6d597a','#457b9d','#c2185b','#588157','#b5651d','#3d5a80'];
+  var DEFAULT_ITEMS = ['Milk','Bread','Braai wood','Ice','Coffee'];
+
+  var state = load();
+  var shopFilter = 'all';
+
+  // ---------- Helpers ----------
+  function $(id){ return document.getElementById(id); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function cents(n){ return Math.round(Number(n) * 100); }
+  function fmtR(n){
+    var c = Math.round(Number(n || 0) * 100);
+    var neg = c < 0; c = Math.abs(c);
+    var whole = Math.floor(c / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    var dec = (c % 100).toString().padStart(2, '0');
+    return (neg ? '-' : '') + 'R' + whole + '.' + dec;
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function iso(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseD(s){ var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function niceDate(s){ var d = parseD(s); return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+  function nights(a, b){ return Math.round((parseD(b) - parseD(a)) / 86400000); }
+  function initials(n){ return String(n).replace(/^the\s+/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){ return w[0].toUpperCase(); }).join('') || '?'; }
+
+  function freshState(){
+    return {
+      people: [],
+      shopping: DEFAULT_ITEMS.map(function(n){ return { id: uid(), name: n, qty: '1', requestedBy: '', bought: false, boughtBy: '' }; }),
+      expenses: [],
+      colorIdx: 0
+    };
+  }
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && Array.isArray(s.people) && Array.isArray(s.shopping) && Array.isArray(s.expenses)) return s;
+      }
+    } catch (e) {}
+    var f = freshState();
+    try { localStorage.setItem(KEY, JSON.stringify(f)); } catch (e) {}
+    return f;
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { toast('⚠️ Could not save. Storage may be full or disabled.'); }
+  }
+
+  function activePeople(){ return state.people.filter(function(p){ return !p.removed; }); }
+  function personById(id){ for (var i = 0; i < state.people.length; i++) if (state.people[i].id === id) return state.people[i]; return null; }
+  function nameOf(id){ var p = personById(id); return p ? p.name : 'Unknown'; }
+  function colorOf(id){ var p = personById(id); return p ? p.color : '#999'; }
+  function nextColor(){ var c = COLORS[(state.colorIdx || 0) % COLORS.length]; state.colorIdx = (state.colorIdx || 0) + 1; return c; }
+
+  var toastTimer;
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+  }
+
+  var modalResolve = null;
+  function confirmBox(title, text, okLabel, icon){
+    $('mTitle').textContent = title; $('mText').textContent = text;
+    $('mOk').textContent = okLabel || 'Yes'; $('mIcon').textContent = icon || '⚠️';
+    $('overlay').classList.add('show');
+    return new Promise(function(res){ modalResolve = res; });
+  }
+  function closeModal(v){ $('overlay').classList.remove('show'); if (modalResolve) { modalResolve(v); modalResolve = null; } }
+  $('mOk').onclick = function(){ closeModal(true); };
+  $('mCancel').onclick = function(){ closeModal(false); };
+  $('overlay').onclick = function(e){ if (e.target === this) closeModal(false); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && modalResolve) closeModal(false); });
+
+  // ---------- Tabs ----------
+  var tabs = document.querySelectorAll('.tab');
+  function showTab(name){
+    tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.tab === name); });
+    document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('active', p.id === 'panel-' + name); });
+    try { sessionStorage.setItem(KEY + '.tab', name); } catch (e) {}
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ showTab(t.dataset.tab); }); });
+
+  // ---------- People ----------
+  $('personForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = $('pName').value.trim(), a = $('pArrive').value, d = $('pDepart').value;
+    if (!name || !a || !d) return;
+    if (d < a) { toast('Departure must be on or after arrival'); return; }
+    if (activePeople().some(function(p){ return p.name.toLowerCase() === name.toLowerCase(); })) { toast('That name is already on the list'); return; }
+    state.people.push({ id: uid(), name: name, arrive: a, depart: d, color: nextColor(), removed: false });
+    save(); $('pName').value = ''; render(); toast('🏖️ ' + name + ' added');
+  });
+
+  function deletePerson(id){
+    var p = personById(id); if (!p) return;
+    var used = state.expenses.some(function(x){ return x.payer === id || x.split.indexOf(id) > -1; });
+    var msg = used
+      ? p.name + ' is part of existing expenses. They will be removed from the guest list, but kept in the money summary so the totals stay correct.'
+      : 'Remove ' + p.name + ' from the house?';
+    confirmBox('Remove ' + p.name + '?', msg, 'Remove', '👋').then(function(ok){
+      if (!ok) return;
+      if (used) p.removed = true;
+      else state.people = state.people.filter(function(x){ return x.id !== id; });
+      save(); render(); toast(p.name + ' removed');
+    });
+  }
+
+  function renderPeople(){
+    var ppl = activePeople().slice().sort(function(a, b){ return a.arrive < b.arrive ? -1 : a.arrive > b.arrive ? 1 : a.name.localeCompare(b.name); });
+    $('peopleCount').textContent = ppl.length;
+    var list = $('peopleList');
+    if (!ppl.length) {
+      list.innerHTML = '<div class="empty"><div class="e">🏝️</div>No one here yet. Add the first guest above, or tap <b>Demo data</b>.</div>';
+    } else {
+      var today = iso(new Date());
+      list.innerHTML = ppl.map(function(p){
+        var n = nights(p.arrive, p.depart);
+        var status = today < p.arrive ? '<span class="pill sand">Coming</span>' : today > p.depart ? '<span class="pill coral">Left</span>' : '<span class="pill">Here now</span>';
+        return '<div class="row"><div class="avatar" style="background:' + p.color + '">' + esc(initials(p.name)) + '</div>' +
+          '<div class="main"><div class="title">' + esc(p.name) + ' ' + status + '</div>' +
+          '<div class="meta">' + niceDate(p.arrive) + ' → ' + niceDate(p.depart) + ' · ' + n + ' night' + (n === 1 ? '' : 's') + '</div></div>' +
+          '<button class="icon-btn" data-del-person="' + p.id + '" aria-label="Delete ' + esc(p.name) + '">✕</button></div>';
+      }).join('');
+    }
+    renderCalendar(ppl);
+  }
+
+  function renderCalendar(ppl){
+    var el = $('calendar');
+    if (!ppl.length) { el.innerHTML = '<div class="empty" style="padding:12px">Add guests to see the daily line-up.</div>'; return; }
+    var min = ppl.reduce(function(m, p){ return p.arrive < m ? p.arrive : m; }, ppl[0].arrive);
+    var max = ppl.reduce(function(m, p){ return p.depart > m ? p.depart : m; }, ppl[0].depart);
+    var start = parseD(min), end = parseD(max), total = Math.round((end - start) / 86400000) + 1;
+    var LIMIT = 90, shown = Math.min(total, LIMIT), today = iso(new Date()), html = '';
+    for (var i = 0; i < shown; i++) {
+      var d = addDays(start, i), ds = iso(d);
+      var here = ppl.filter(function(p){ return p.arrive <= ds && p.depart >= ds; });
+      html += '<div class="day' + (ds === today ? ' today' : '') + '"' + (ds === today ? ' id="calToday"' : '') + '>' +
+        '<div class="dn">' + (ds === today ? 'Today' : DAYS[d.getDay()]) + '</div><div class="dd">' + d.getDate() + '</div><div class="dm">' + MONTHS[d.getMonth()] + '</div>' +
+        '<div class="who">' + (here.length ? here.map(function(p){
+          var tag = p.arrive === ds ? ' ↘' : p.depart === ds ? ' ↗' : '';
+          return '<span style="background:' + p.color + '" title="' + esc(p.name) + '">' + esc(p.name) + tag + '</span>';
+        }).join('') : '<span style="background:#cbbf9f">Empty</span>') + '</div>' +
+        '<div class="cnt">' + here.length + ' group' + (here.length === 1 ? '' : 's') + '</div></div>';
+    }
+    el.innerHTML = '<div class="cal">' + html + '</div>' +
+      '<p class="note">↘ arriving · ↗ leaving' + (total > LIMIT ? ' · showing first ' + LIMIT + ' days' : '') + ' · swipe sideways for more days</p>';
+    var t = $('calToday'); if (t) { var c = el.querySelector('.cal'); c.scrollLeft = Math.max(0, t.offsetLeft - c.offsetLeft - 8); }
+  }
+
+  // ---------- Shopping ----------
+  function personOptions(selected, placeholder){
+    var ppl = activePeople();
+    var opts = '<option value="">' + esc(placeholder) + '</option>';
+    var names = ppl.map(function(p){ return p.name; });
+    if (selected && names.indexOf(selected) === -1) names.unshift(selected);
+    names.forEach(function(n){ opts += '<option value="' + esc(n) + '"' + (n === selected ? ' selected' : '') + '>' + esc(n) + '</option>'; });
+    return opts;
+  }
+
+  $('shopForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = $('sItem').value.trim(); if (!name) return;
+    state.shopping.unshift({ id: uid(), name: name, qty: $('sQty').value.trim() || '1', requestedBy: $('sWho').value, bought: false, boughtBy: '' });
+    save(); $('sItem').value = ''; $('sQty').value = ''; $('sItem').focus(); render(); toast('🛒 ' + name + ' added');
+  });
+  $('shopFilter').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    shopFilter = b.dataset.f;
+    this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    renderShopping();
+  });
+
+  function renderShopping(){
+    var sel = $('sWho'), keep = sel.value;
+    sel.innerHTML = personOptions(keep, 'Anyone');
+    var items = state.shopping.filter(function(i){ return shopFilter === 'all' || (shopFilter === 'bought' ? i.bought : !i.bought); });
+    var needed = state.shopping.filter(function(i){ return !i.bought; }).length;
+    $('shopCount').textContent = needed + ' needed';
+    var badge = $('shopBadge'); badge.hidden = !needed; badge.textContent = needed;
+    var list = $('shopList');
+    if (!items.length) {
+      var msg = shopFilter === 'bought' ? 'Nothing bought yet.' : shopFilter === 'needed' ? 'All done, everything is bought! 🎉' : 'The list is empty.';
+      list.innerHTML = '<div class="empty"><div class="e">🧺</div>' + msg + '</div>'; return;
+    }
+    items = items.slice().sort(function(a, b){ return (a.bought ? 1 : 0) - (b.bought ? 1 : 0); });
+    list.innerHTML = items.map(function(i){
+      var meta = i.requestedBy ? 'Requested by ' + esc(i.requestedBy) : 'For the house';
+      return '<div class="row' + (i.bought ? ' bought' : '') + '">' +
+        '<button class="check" data-toggle-item="' + i.id + '" aria-label="Mark ' + esc(i.name) + ' as ' + (i.bought ? 'needed' : 'bought') + '">✓</button>' +
+        '<div class="main"><div class="title">' + esc(i.name) + '</div><div class="meta">' + meta + '</div>' +
+        (i.bought ? '<div class="bought-by">Bought by <select data-bought-by="' + i.id + '">' + personOptions(i.boughtBy, 'Who?') + '</select></div>' : '') +
+        '</div><span class="qty">×' + esc(i.qty) + '</span>' +
+        '<button class="icon-btn" data-del-item="' + i.id + '" aria-label="Delete ' + esc(i.name) + '">✕</button></div>';
+    }).join('');
+  }
+
+  // ---------- Expenses ----------
+  function renderExpenseForm(){
+    var ppl = activePeople(), payer = $('ePayer'), keep = payer.value;
+    payer.innerHTML = ppl.length
+      ? '<option value="">Choose…</option>' + ppl.map(function(p){ return '<option value="' + p.id + '"' + (p.id === keep ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('')
+      : '<option value="">Add people first</option>';
+    var box = $('eSplit');
+    var prev = {}; box.querySelectorAll('input').forEach(function(i){ prev[i.value] = i.checked; });
+    box.innerHTML = ppl.length ? ppl.map(function(p){
+      var on = prev.hasOwnProperty(p.id) ? prev[p.id] : true;
+      return '<label class="chip' + (on ? ' on' : '') + '"><input type="checkbox" value="' + p.id + '"' + (on ? ' checked' : '') + '><span class="tick">✓</span>' + esc(p.name) + '</label>';
+    }).join('') : '<div class="note" style="margin:0">Add people in the People tab first.</div>';
+    updateToggleLabel();
+  }
+  function updateToggleLabel(){
+    var boxes = $('eSplit').querySelectorAll('input');
+    var all = boxes.length && Array.prototype.every.call(boxes, function(b){ return b.checked; });
+    $('toggleAll').textContent = all ? 'Select none' : 'Select all';
+  }
+  $('eSplit').addEventListener('change', function(e){
+    if (e.target.type === 'checkbox') { e.target.parentNode.classList.toggle('on', e.target.checked); updateToggleLabel(); }
+  });
+  $('toggleAll').addEventListener('click', function(){
+    var boxes = $('eSplit').querySelectorAll('input');
+    var all = Array.prototype.every.call(boxes, function(b){ return b.checked; });
+    boxes.forEach(function(b){ b.checked = !all; b.parentNode.classList.toggle('on', !all); });
+    updateToggleLabel();
+  });
+  $('expForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var desc = $('eDesc').value.trim(), amt = parseFloat($('eAmt').value), payer = $('ePayer').value;
+    var split = Array.prototype.filter.call($('eSplit').querySelectorAll('input'), function(b){ return b.checked; }).map(function(b){ return b.value; });
+    if (!activePeople().length) { toast('Add people in the People tab first'); return; }
+    if (!desc) { toast('Add a description'); return; }
+    if (!(amt > 0)) { toast('Enter an amount above R0'); return; }
+    if (!payer) { toast('Choose who paid'); return; }
+    if (!split.length) { toast('Pick at least one person to split with'); return; }
+    state.expenses.unshift({ id: uid(), desc: desc, amount: cents(amt) / 100, payer: payer, split: split, date: iso(new Date()) });
+    save();
+    $('eDesc').value = ''; $('eAmt').value = '';
+    $('eSplit').querySelectorAll('input').forEach(function(b){ b.checked = true; b.parentNode.classList.add('on'); });
+    render(); toast('💸 ' + fmtR(amt) + ' added');
+  });
+
+  function renderExpenses(){
+    renderExpenseForm();
+    var total = state.expenses.reduce(function(s, x){ return s + cents(x.amount); }, 0) / 100;
+    $('expTotal').textContent = fmtR(total);
+    var list = $('expList');
+    if (!state.expenses.length) { list.innerHTML = '<div class="empty"><div class="e">🧾</div>No expenses yet.</div>'; return; }
+    list.innerHTML = state.expenses.map(function(x){
+      var everyone = activePeople().length === x.split.length && activePeople().every(function(p){ return x.split.indexOf(p.id) > -1; });
+      var splitTxt = everyone ? 'everyone' : x.split.map(nameOf).join(', ');
+      var each = x.amount / x.split.length;
+      return '<div class="row"><div class="avatar" style="background:' + colorOf(x.payer) + '">' + esc(initials(nameOf(x.payer))) + '</div>' +
+        '<div class="main"><div class="title">' + esc(x.desc) + '</div>' +
+        '<div class="meta">' + esc(nameOf(x.payer)) + ' paid · split ' + esc(splitTxt) + ' (' + fmtR(each) + ' each)</div></div>' +
+        '<div class="amt">' + fmtR(x.amount) + '</div>' +
+        '<button class="icon-btn" data-del-exp="' + x.id + '" aria-label="Delete expense">✕</button></div>';
+    }).join('');
+  }
+
+  // ---------- Summary ----------
+  function computeBalances(){
+    var b = {}; // id -> {paid, share} in cents
+    function ensure(id){ if (!b[id]) b[id] = { paid: 0, share: 0 }; return b[id]; }
+    activePeople().forEach(function(p){ ensure(p.id); });
+    state.expenses.forEach(function(x){
+      var total = cents(x.amount), n = x.split.length; if (!n) return;
+      ensure(x.payer).paid += total;
+      var base = Math.floor(total / n), rem = total - base * n;
+      x.split.forEach(function(id, i){ ensure(id).share += base + (i < rem ? 1 : 0); });
+    });
+    return Object.keys(b).map(function(id){
+      return { id: id, name: nameOf(id), paid: b[id].paid, share: b[id].share, bal: b[id].paid - b[id].share };
+    }).sort(function(a, c){ return c.bal - a.bal; });
+  }
+  function computeSettlements(bals){
+    var cred = bals.filter(function(x){ return x.bal > 0; }).map(function(x){ return { name: x.name, amt: x.bal }; }).sort(function(a, b){ return b.amt - a.amt; });
+    var debt = bals.filter(function(x){ return x.bal < 0; }).map(function(x){ return { name: x.name, amt: -x.bal }; }).sort(function(a, b){ return b.amt - a.amt; });
+    var out = [], i = 0, j = 0;
+    while (i < debt.length && j < cred.length) {
+      var pay = Math.min(debt[i].amt, cred[j].amt);
+      if (pay > 0) out.push({ from: debt[i].name, to: cred[j].name, amt: pay });
+      debt[i].amt -= pay; cred[j].amt -= pay;
+      if (debt[i].amt === 0) i++;
+      if (cred[j].amt === 0) j++;
+    }
+    return out;
+  }
+  function renderSummary(){
+    var bals = computeBalances(), settle = computeSettlements(bals);
+    var total = state.expenses.reduce(function(s, x){ return s + cents(x.amount); }, 0);
+    $('stTotal').textContent = fmtR(total / 100);
+    $('stCount').textContent = state.expenses.length;
+    $('stPeople').textContent = activePeople().length;
+    $('balBody').innerHTML = bals.length ? bals.map(function(x){
+      var cls = x.bal > 0 ? 'pos' : x.bal < 0 ? 'neg' : '';
+      return '<tr><td><span class="avatar" style="display:inline-grid;width:28px;height:28px;min-width:28px;font-size:12px;vertical-align:middle;margin-right:8px;background:' + colorOf(x.id) + '">' + esc(initials(x.name)) + '</span>' + esc(x.name) +
+        (personById(x.id) && personById(x.id).removed ? ' <span class="pill sand">left</span>' : '') + '</td>' +
+        '<td class="r">' + fmtR(x.paid / 100) + '</td><td class="r">' + fmtR(x.share / 100) + '</td>' +
+        '<td class="r ' + cls + '"><b>' + (x.bal > 0 ? '+' : '') + fmtR(x.bal / 100) + '</b></td></tr>';
+    }).join('') : '<tr><td colspan="4" class="empty">No people yet.</td></tr>';
+    var sl = $('settleList');
+    if (!state.expenses.length) sl.innerHTML = '<div class="empty"><div class="e">🧮</div>Add some expenses to see who owes who.</div>';
+    else if (!settle.length) sl.innerHTML = '<div class="allgood">🎉 All square! Nobody owes anything.</div>';
+    else sl.innerHTML = settle.map(function(s){
+      return '<div class="settle"><span>' + esc(s.from) + '</span><span class="arrow" style="font-size:14px;font-weight:600">owes</span><span>' + esc(s.to) + '</span><span class="amt">' + fmtR(s.amt / 100) + '</span></div>';
+    }).join('');
+  }
+  function summaryText(){
+    var bals = computeBalances(), settle = computeSettlements(bals);
+    var total = state.expenses.reduce(function(s, x){ return s + cents(x.amount); }, 0);
+    var t = '🏖️ *Holiday House Summary*\n\n';
+    t += '💰 *Total spent:* ' + fmtR(total / 100) + ' (' + state.expenses.length + ' expense' + (state.expenses.length === 1 ? '' : 's') + ')\n\n';
+    t += '🧾 *Paid by each person:*\n';
+    bals.forEach(function(x){ t += '• ' + x.name + ': ' + fmtR(x.paid / 100) + '\n'; });
+    t += '\n⚖️ *Balances:*\n';
+    bals.forEach(function(x){ t += '• ' + x.name + ': ' + (x.bal > 0 ? '+' : '') + fmtR(x.bal / 100) + '\n'; });
+    t += '\n🤝 *To settle up:*\n';
+    if (!settle.length) t += 'All square, nobody owes anything 🎉\n';
+    settle.forEach(function(s){ t += '• ' + s.from + ' owes ' + s.to + ' ' + fmtR(s.amt / 100) + '\n'; });
+    return t;
+  }
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function(res, rej){
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? res() : rej(); } catch (e) { rej(e); }
+      document.body.removeChild(ta);
+    });
+  }
+  $('copyBtn').addEventListener('click', function(){
+    copyText(summaryText()).then(function(){ toast('📋 Copied! Paste it in WhatsApp'); }, function(){ toast('Could not copy, please try again'); });
+  });
+  $('waBtn').addEventListener('click', function(){
+    window.open('https://wa.me/?text=' + encodeURIComponent(summaryText()), '_blank', 'noopener');
+  });
+
+  // ---------- Delegated clicks ----------
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-del-person],[data-del-item],[data-toggle-item],[data-del-exp]'); if (!t) return;
+    if (t.dataset.delPerson) deletePerson(t.dataset.delPerson);
+    else if (t.dataset.toggleItem) {
+      var it = state.shopping.find(function(i){ return i.id === t.dataset.toggleItem; });
+      if (it) { it.bought = !it.bought; if (!it.bought) it.boughtBy = ''; save(); render(); }
+    } else if (t.dataset.delItem) {
+      var item = state.shopping.find(function(i){ return i.id === t.dataset.delItem; });
+      state.shopping = state.shopping.filter(function(i){ return i.id !== t.dataset.delItem; });
+      save(); render(); if (item) toast(item.name + ' deleted');
+    } else if (t.dataset.delExp) {
+      var x = state.expenses.find(function(i){ return i.id === t.dataset.delExp; });
+      if (!x) return;
+      confirmBox('Delete expense?', '"' + x.desc + '" for ' + fmtR(x.amount) + ' will be removed.', 'Delete', '🧾').then(function(ok){
+        if (!ok) return;
+        state.expenses = state.expenses.filter(function(i){ return i.id !== x.id; });
+        // drop removed guests who are no longer referenced
+        state.people = state.people.filter(function(p){
+          return !p.removed || state.expenses.some(function(e){ return e.payer === p.id || e.split.indexOf(p.id) > -1; });
+        });
+        save(); render(); toast('Expense deleted');
+      });
+    }
+  });
+  document.addEventListener('change', function(e){
+    var s = e.target.closest('[data-bought-by]'); if (!s) return;
+    var it = state.shopping.find(function(i){ return i.id === s.dataset.boughtBy; });
+    if (it) { it.boughtBy = s.value; save(); }
+  });
+
+  // ---------- Header buttons ----------
+  $('clearBtn').addEventListener('click', function(){
+    confirmBox('Clear all data?', 'This deletes every person, shopping item and expense on this device. It cannot be undone.', 'Clear everything', '🗑️').then(function(ok){
+      if (!ok) return;
+      state = freshState(); state.shopping = []; save(); render(); toast('All data cleared');
+    });
+  });
+  $('demoBtn').addEventListener('click', function(){
+    var hasData = state.people.length || state.expenses.length;
+    var go = hasData ? confirmBox('Load demo data?', 'This replaces your current data with example data.', 'Load demo', '✨') : Promise.resolve(true);
+    go.then(function(ok){ if (ok) { loadDemo(); toast('✨ Demo data loaded'); } });
+  });
+
+  function loadDemo(){
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var s = freshState(); s.shopping = [];
+    function P(name, a, d){ var p = { id: uid(), name: name, arrive: iso(addDays(t, a)), depart: iso(addDays(t, d)), color: COLORS[s.colorIdx % COLORS.length], removed: false }; s.colorIdx++; s.people.push(p); return p; }
+    var john = P('John', -2, 5), sarah = P('Sarah', -2, 5), naidoos = P('The Naidoos', 0, 7), thabo = P('Thabo', 2, 6), mike = P('Uncle Mike', 3, 4);
+    var all = [john.id, sarah.id, naidoos.id, thabo.id, mike.id];
+    function S(name, qty, req, bought, by){ s.shopping.push({ id: uid(), name: name, qty: qty, requestedBy: req, bought: bought, boughtBy: by || '' }); }
+    S('Milk', '2L', 'Sarah', true, 'John');
+    S('Bread', '2', 'The Naidoos', false);
+    S('Braai wood', '3 bags', 'John', true, 'Thabo');
+    S('Ice', '2 bags', 'Thabo', false);
+    S('Coffee', '1', 'Sarah', false);
+    S('Boerewors', '2kg', 'Uncle Mike', false);
+    S('Sunscreen', '1', '', true, 'Sarah');
+    S('Chakalaka', '3 tins', 'The Naidoos', false);
+    function E(desc, amt, payer, split){ s.expenses.push({ id: uid(), desc: desc, amount: amt, payer: payer.id, split: split, date: iso(t) }); }
+    E('Checkers groceries', 1850.40, john, all);
+    E('Braai meat from butcher', 1240.00, naidoos, all);
+    E('Petrol for boat trip', 900.00, thabo, [john.id, sarah.id, thabo.id]);
+    E('Firewood & ice', 320.00, sarah, all);
+    E('Pizza night', 680.00, mike, [naidoos.id, mike.id, thabo.id]);
+    state = s; save(); render();
+  }
+
+  // ---------- Render ----------
+  function render(){
+    renderPeople(); renderShopping(); renderExpenses(); renderSummary();
+    var n = activePeople().length;
+    $('headerSub').textContent = n ? n + ' guest group' + (n === 1 ? '' : 's') + ' · ' + state.shopping.filter(function(i){ return !i.bought; }).length + ' items to buy' : 'Plan, shop & split, the easy way';
+  }
+
+  // defaults for date pickers
+  (function(){ var t = new Date(); $('pArrive').value = iso(t); $('pDepart').value = iso(addDays(t, 3)); })();
+  $('pArrive').addEventListener('change', function(){ if ($('pDepart').value < this.value) $('pDepart').value = this.value; $('pDepart').min = this.value; });
+
+  render();
+  try { var lastTab = sessionStorage.getItem(KEY + '.tab'); if (lastTab && document.getElementById('panel-' + lastTab)) showTab(lastTab); } catch (e) {}
+})();
+</script>
+</body>
+</html>
