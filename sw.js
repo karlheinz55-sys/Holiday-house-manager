@@ -1,6 +1,6 @@
 // Holiday House Manager service worker: makes the app work offline.
 // Bump VERSION whenever you upload a new index.html so phones pick up the update.
-const VERSION = 'hhm-v1';
+const VERSION = 'hhm-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

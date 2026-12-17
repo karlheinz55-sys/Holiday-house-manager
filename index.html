@@ -349,21 +349,21 @@
     </div>
   </section>
 
-  <footer>Data is saved on this device only · <a id="changePin">Change PIN</a></footer>
+  <footer>Data is saved on this device only</footer>
 </main>
 
 <div id="lock">
   <img class="licon" src="icon.svg" alt="">
   <h2>Holiday House</h2>
-  <div class="lmsg" id="lockMsg">Enter your PIN</div>
+  <div class="lmsg" id="lockMsg">Enter the house PIN</div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad">
     <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
-    <button class="txt" data-k="forgot" id="forgotBtn">Forgot?</button><button data-k="0">0</button><button class="txt" data-k="del" aria-label="Delete">⌫</button>
+    <button class="txt" disabled aria-hidden="true"></button><button data-k="0">0</button><button class="txt" data-k="del" aria-label="Delete">⌫</button>
   </div>
-  <div class="lnote" id="lockNote">The PIN keeps casual snoopers out on a shared phone or tablet. It is stored on this device only.</div>
+  <div class="lnote" id="lockNote">Ask the family for the house PIN.</div>
 </div>
 
 <div class="overlay" id="overlay">
@@ -808,62 +808,26 @@
   $('pArrive').addEventListener('change', function(){ if ($('pDepart').value < this.value) $('pDepart').value = this.value; $('pDepart').min = this.value; });
 
   // ---------- PIN lock ----------
-  var PIN_KEY = KEY + '.pin', UNLOCK_KEY = KEY + '.unlocked';
-  var lockMode = 'unlock', entry = '', firstPin = '';
-  function hashPin(pin){
-    var salted = 'hhm:' + pin;
-    if (window.crypto && crypto.subtle && window.isSecureContext) {
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted)).then(function(buf){
-        return 's:' + Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
-      });
-    }
-    var h = 5381; for (var i = 0; i < salted.length; i++) h = ((h << 5) + h + salted.charCodeAt(i)) >>> 0;
-    return Promise.resolve('d:' + h.toString(16));
-  }
-  function storedPin(){ try { return localStorage.getItem(PIN_KEY); } catch (e) { return null; } }
+  // Shared house PIN. Change it here if you ever want a different one.
+  var HOUSE_PIN = '7007';
+  var UNLOCK_KEY = KEY + '.unlocked';
+  var entry = '';
   function setLockMsg(t, err){ var m = $('lockMsg'); m.textContent = t; m.classList.remove('err'); if (err) { void m.offsetWidth; m.classList.add('err'); } }
   function drawDots(){ $('dots').querySelectorAll('i').forEach(function(d, i){ d.classList.toggle('on', i < entry.length); }); }
-  function lock(mode){
-    lockMode = mode || (storedPin() ? 'unlock' : 'setup'); entry = ''; firstPin = '';
-    setLockMsg(lockMode === 'unlock' ? 'Enter your PIN' : lockMode === 'change' ? 'Enter your current PIN' : 'Create a 4-digit PIN');
-    $('forgotBtn').disabled = lockMode === 'setup';
-    $('forgotBtn').textContent = lockMode === 'change' ? 'Cancel' : 'Forgot?';
-    drawDots(); document.body.classList.add('locked');
-  }
+  function lock(){ entry = ''; setLockMsg('Enter the house PIN'); drawDots(); document.body.classList.add('locked'); }
   function unlock(){
     try { sessionStorage.setItem(UNLOCK_KEY, '1'); } catch (e) {}
     document.body.classList.remove('locked'); entry = ''; drawDots();
   }
   function onPinComplete(){
     var pin = entry; entry = '';
-    if (lockMode === 'setup') {
-      if (!firstPin) { firstPin = pin; setLockMsg('Type it again to confirm'); drawDots(); return; }
-      if (pin !== firstPin) { firstPin = ''; setLockMsg("PINs didn't match. Try again", true); drawDots(); return; }
-      hashPin(pin).then(function(h){ try { localStorage.setItem(PIN_KEY, h); } catch (e) {} unlock(); toast('🔒 PIN saved'); });
-      return;
-    }
-    hashPin(pin).then(function(h){
-      var ok = h === storedPin();
-      if (!ok) { setLockMsg('Wrong PIN, try again', true); drawDots(); return; }
-      if (lockMode === 'change') { lockMode = 'setup'; firstPin = ''; setLockMsg('Now choose a new 4-digit PIN'); $('forgotBtn').disabled = true; drawDots(); return; }
-      unlock();
-    });
+    if (pin === HOUSE_PIN) unlock();
+    else { setLockMsg('Wrong PIN, try again', true); drawDots(); }
   }
   $('pad').addEventListener('click', function(e){
-    var b = e.target.closest('button'); if (!b) return;
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
     var k = b.dataset.k;
     if (k === 'del') { entry = entry.slice(0, -1); drawDots(); return; }
-    if (k === 'forgot') {
-      if (lockMode === 'change') { unlock(); return; }
-      document.body.classList.remove('locked');
-      confirmBox('Forgot your PIN?', 'The only way back in is to reset the app. This deletes the PIN AND all people, shopping and expenses on this device.', 'Reset app', '🔑').then(function(ok){
-        if (ok) {
-          try { localStorage.removeItem(PIN_KEY); } catch (e) {}
-          state = freshState(); save(); render(); lock('setup'); toast('App reset. Create a new PIN');
-        } else lock();
-      });
-      return;
-    }
     if (entry.length >= 4) return;
     entry += k; drawDots();
     if (entry.length === 4) setTimeout(onPinComplete, 120);
@@ -874,10 +838,9 @@
     else if (e.key === 'Backspace') { entry = entry.slice(0, -1); drawDots(); }
   });
   $('lockBtn').addEventListener('click', function(){ try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) {} lock(); });
-  $('changePin').addEventListener('click', function(){ lock(storedPin() ? 'change' : 'setup'); });
   (function(){
     var unlocked = false; try { unlocked = sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) {}
-    if (storedPin() && unlocked) document.body.classList.remove('locked'); else lock();
+    if (unlocked) document.body.classList.remove('locked'); else lock();
   })();
 
   // ---------- Install as an app ----------
